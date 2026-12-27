@@ -27,10 +27,12 @@
     - name: create r53 record
       amazon.aws.route53:
         zone: "{{ domain_name }}"
+        state: present
         record: "{{ item.item }}.{{ domain_name }}"
         type: A
         ttl: 1
         value: "{{item.instances[0].private_ip_address}}"
+        overwrite: true
       when: operation == "create"
       loop: "{{ ec2_output.results }}"
 
