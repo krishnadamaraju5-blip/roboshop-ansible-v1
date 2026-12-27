@@ -44,6 +44,5 @@
         record: "{{item}}.{{ domain_name }}"
         type: A
         ttl: 1
-      when: operation == "delete"
       loop: "{{ instances }}"
    
