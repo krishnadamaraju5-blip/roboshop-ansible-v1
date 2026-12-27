@@ -45,10 +45,12 @@
         type: A
         ttl: 1
       loop: "{{ instances }}"
+      when: operation == "delete"
 
     - name: delete ec2 instance
       amazon.aws.ec2_instance:
         name: "roboshop-{{ item }}"
         state: absent
       loop: "{{ instances }}"
+      when: operation == "delete"
    
