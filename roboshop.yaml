@@ -51,4 +51,4 @@
         name: "roboshop-{{ item }}"
         state: absent
       loop: "{{ instances }}"
-      when: opeartion == "delete"
+      when: operation == "delete"
