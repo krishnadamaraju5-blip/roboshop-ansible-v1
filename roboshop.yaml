@@ -13,7 +13,7 @@
         name: "roboshop-{{ item }}"
         instance_type: "{{ instance_type }}"
         image_id: "{{ ami_id }}"
-        security groups:
+        security_groups:
           - roboshop-common
           - "roboshop-{{ item }}"
       when: operation == "create"
