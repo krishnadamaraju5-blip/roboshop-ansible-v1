@@ -41,10 +41,9 @@
       amazon.aws.route53:
         zone: "{{ domain_name }}"
         state: absent
-        record: "{{ite.item}}.{{ domain_name }}"
+        record: "{{item}}.{{ domain_name }}"
         type: A
         ttl: 1
-        value: "{{item.ec2_output.instances[0].].private_ip_address}}"
       when: operation == "delete"
-      loop: "{{ ec2_output.results }}"
+      loop: "{{ instances }}"
    
