@@ -1,26 +1,27 @@
-- name: create ec2 instances and r53 records
+- name: Create ec2 instance and r53 records
   hosts: local
   connection: local
   vars:
-    instances: ["mongodb","redis","mysql","rabbitmq"]
-    operation: create
-    domain_name: "daws92s.cloud"
     ami_id: "ami-0055977a6e828a4f4"
+    domain_name: "daws92s.cloud"
+    instance_type: "t3.micro"
+    operation: create
+    instances: ["mongodb", "redis", "mysql", "rabbitmq"]
   tasks:
-    - name: create ec2 instance
+    - name: create aws ec2 instance
       amazon.aws.ec2_instance:
-        name: "{{ item }}.{{ domain_name }}"
-        instance_type: "t3.micro"
-        state: present
-        region: "us-east-1"
+        name: "roboshop-{{ item }}"
+        instance_type: "{{ instance_type }}"
         image_id: "{{ ami_id }}"
-        security_groups:
+        security groups:
           - roboshop-common
           - "roboshop-{{ item }}"
-      register: ec2_output
-      loop: "{{ instances }}"
       when: operation == "create"
-
-    - name: print the ec2_output
+      loop: "{{ instances }}"
+      register: ec2_output
+    
+    - name: print  the ec2_output
       debug:
-        msg: "{{ ec2_output }}"
+        msg: {{ ec2_output }}
+
+   
