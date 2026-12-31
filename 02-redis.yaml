@@ -1,0 +1,26 @@
+- name: Configuring Redis
+  hosts: redis
+  become: yes
+  tasks:
+    - name: enabling redis
+      command: dnf module enable redis:7 -y
+    - name: Installing redis
+      dnf:
+        name: redis
+        state: present
+    - name: Replace content in redis config file
+      replace:
+        path: /etc/redis/redis.conf
+        regexp: '127.0.0.1'
+        replace: '0.0.0.0'
+    - name: Replace content in redis config file   
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^protected-mode yes'
+        line: 'protected-mode no'
+        state: present
+    - name: Start and enable redis
+      service:
+        name: redis
+        state: restarted
+        enabled: yes

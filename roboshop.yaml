@@ -6,7 +6,7 @@
     domain_name: "daws92s.cloud"
     instance_type: "t3.micro"
     operation: create
-    instances: ["mongodb", "redis", "mysql", "rabbitmq"]
+    instances: ["mongodb", "redis", "mysql", "rabbitmq", "catalogue", "user", "cart", "shipping", "payment"]
   tasks:
     - name: create aws ec2 instance
       amazon.aws.ec2_instance:
@@ -51,6 +51,8 @@
       amazon.aws.ec2_instance:
         name: "roboshop-{{ item }}"
         state: absent
+        region: "us-east-1"
+        wait: false
       loop: "{{ instances }}"
       when: operation == "delete"
    

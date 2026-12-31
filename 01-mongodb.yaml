@@ -1,0 +1,26 @@
+- name: Configuring Mongodb Server
+  hosts: mongodb
+  become: yes
+  tasks:
+    - name: Copying mongodb repo file in yum.repos.d
+      copy:
+        src: mongodb.yaml
+        dest: /etc/yum.repos.d/mongo.repo
+    - name: Install mongodb
+      dnf:
+        name: mongodb-org
+        state: present
+    - name: Start and enable 
+      service:
+        name: mongod
+        enabled: yes
+        state: started
+    - name: Modify configuration file content
+      replace:
+        path: /etc/mongod.conf
+        regexp: '127.0.0.1'
+        replace: '0.0.0.0'
+    - name: Restarting mongodb
+      service:
+        name: mongod
+        state: restarted
