@@ -1,6 +1,6 @@
 - name: Configure shipping server
   hosts: local
-  connection: localhost
+  connection: local
   become: yes
   tasks:
     - name: Enable maven
