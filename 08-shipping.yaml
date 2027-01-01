@@ -19,4 +19,4 @@
 
     - name: Print the output
       debug:
-        msg: {{ java25 }}
+        msg: "{{ java25 }}"
