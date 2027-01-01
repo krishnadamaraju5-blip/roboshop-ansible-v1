@@ -17,4 +17,6 @@
       command: readlink -f $(ls /usr/lib/jvm/java-25-openjdk*/bin/java | head -1)
       register: java25 
 
-      
+    - name: Print the output
+      debug:
+        msg: {{ java25 }}
