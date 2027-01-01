@@ -10,7 +10,7 @@
         state: present
     - name: Start and enable mysql
       service:
-        name: mysql
+        name: mysqld
         enabled: yes
         state: started
     - name: Set the root password for mysql
