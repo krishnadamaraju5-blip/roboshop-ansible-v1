@@ -1,0 +1,74 @@
+- name: Configuring user server
+  hosts: user
+  become: yes
+  tasks:
+    - name: Disable nodejs 
+      command: dnf module disable nodejs -y
+
+    - name: Enable nodejs
+      command: dnf module enable nodejs:24 -y
+
+    - name: Installing nodejs
+      dnf:
+        name: nodejs
+        state: present
+
+    - name: Create an system user roboshop
+      user:
+        name: roboshop
+        shell: /sbin/nologin
+        system: true
+        create_home: false
+        comment: "roboshop system user"
+
+    - name: Removing the existing app directory
+      file:
+        path:  /app
+        state: absent
+
+    - name: Removing user.zip
+      file:
+        path: /tmp/user.zip
+        state: absent
+
+    - name: Download the user application
+      get_url: 
+        url: https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/user-v4.zip
+        dest: /tmp/user.zip
+
+    - name: Creating app directory
+      file:
+        path: /app
+        state: directory
+
+    - name: Unzipping user.zip
+      unarchive:
+        src: /tmp/user.zip
+        dest: /app
+        remote_src: yes
+
+    - name: Install dependencies
+      community.general.npm:
+        path: /app
+
+    - name: Copying user.service file
+      template:
+       src: user.service.j2
+       dest: /etc/systemd/system/user.service
+
+    - name: Reload the daemon service 
+      systemd_service:
+        name: user
+        daemon_reload: true
+        state: restarted
+      
+    - name: service start and enable
+      service:
+        name: user
+        enabled: yes
+        state: restarted
+
+
+  
+
+      

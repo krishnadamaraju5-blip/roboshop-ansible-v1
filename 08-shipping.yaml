@@ -1,0 +1,17 @@
+- name: Configure shipping server
+  hosts: local
+  connection: localhost
+  become: yes
+  tasks:
+    - name: Enable maven
+      command: dnf module enable maven:3.9 -y
+
+    - name: Installing maven and java
+      dnf:
+        name:
+          - maven
+          - java-25-openjdk-devel
+        state: present
+
+    
+     

@@ -1,0 +1,80 @@
+- name: Configuring Catalogue server
+  hosts: catalogue
+  become: yes
+  tasks:
+    - name: Disable module nodejs
+      command: dnf module disable nodejs -y
+    - name: Enable module nodejs
+      command: dnf module enable nodejs:24 -y
+    - name: Install nodejs
+      dnf:
+        name: nodejs
+        state: present
+    - name: Creating Roboshop system user
+      user:
+        name: roboshop
+        shell: /sbin/nologin
+        home:  /app
+        system: true
+        create_home: false
+        comment: "roboshop system user"
+    - name: Removing the existing app directory
+      file:
+        path: /app
+        state: absent
+    - name: Remove catalogue.zip
+      file:
+        path: /tmp/catalogue.zip
+        state: absent
+
+    - name: Create the app directory
+      file:
+        path: /app
+        state: directory
+
+    - name: Download the catalogue application
+      get_url:
+        url: https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/catalogue-v4.zip
+        dest: /tmp/catalogue.zip
+
+    - name: Unarchiving the catalouge code
+      unarchive:
+        src: /tmp/catalogue.zip
+        dest: /app
+        remote_src: yes
+
+    - name: Install dependencies
+      community.general.npm:
+        path: /app
+
+    - name: Copy Catalogue Service
+      template:
+        src: catalogue.service.j2
+        dest: /etc/systemd/system/catalogue.service
+
+    - name: copy mongo repo
+      copy:
+        src: mongo.repo
+        dest: /etc/yum.repos.d/mongo.repo
+   
+    - name: Installing mongodb client
+      dnf:
+         name: mongodb-mongosh
+         state: present 
+
+
+    - name: To check wheather products are loaded or not
+      shell: mongosh --host {{ mongodb_host  }} --quiet --eval 'db.getSiblingDB("catalogue").products.countDocuments()'
+      register: product_count
+
+    - name: To load the products
+      shell: mongosh --host {{ mongodb_host }} </app/db/master-data.js
+      when: product_count.stdout | int == 0                                   
+      # Just try to see this execute till here see once
+
+    - name: Start and enable 
+      systemd_service:
+        name: catalogue
+        state: restarted
+        enabled: true
+        daemon_reload: true 
