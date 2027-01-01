@@ -6,7 +6,7 @@
       command: dnf module enable mysql:8.4 -y
     - name: Installing package
       dnf:
-        name: mysql
+        name: mysql-server
         state: present
     - name: Start and enable mysql
       service:
