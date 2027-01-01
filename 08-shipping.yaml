@@ -13,5 +13,8 @@
           - java-25-openjdk-devel
         state: present
 
-    
-     
+    - name: find java 25 path
+      command: readlink -f $(ls /usr/lib/jvm/java-25-openjdk*/bin/java | head -1)
+      register: java25 
+
+      
