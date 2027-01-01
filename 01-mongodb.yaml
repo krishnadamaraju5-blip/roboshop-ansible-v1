@@ -4,7 +4,7 @@
   tasks:
     - name: Copying mongodb repo file in yum.repos.d
       copy:
-        src: mongodb.yaml
+        src: mongodb.repo
         dest: /etc/yum.repos.d/mongo.repo
     - name: Install mongodb
       dnf:
