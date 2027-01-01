@@ -1,26 +1,32 @@
 - name: Configuring Rabbitmq server
   hosts: rabbitmq
+  become: yes
   tasks:
     - name: Copying rabbitmq server in yum.repos.d
-      src: rabbitmq.repo
-      dest: /etc/yum.repos.d/rabbitmq.repo
+      copy:
+        src: rabbitmq.repo
+        dest: /etc/yum.repos.d/rabbitmq.repo
+
     - name: Installing rabbitmq server
       dnf:
-        - erlang
-        - rabbitmq-server
-      state: present
+        name:
+          - erlang
+          - rabbitmq-server
+        state: present
+
     - name: start and enable rabbimq
       service:
         name: rabbitmq-server
-        enable: yes
-        state: start
+        enabled: yes
+        state: started
+
     - name: create RabbitMQ User
-        community.rabbitmq.rabbitmq_user:
-          user: roboshop
-          password: roboshop123
-          permissions:
+      community.rabbitmq.rabbitmq_user:
+        user: roboshop
+        password: roboshop123
+        permissions:
             - vhost: /
               configure_priv: ".*"
               read_priv: ".*"
               write_priv: ".*"
-          state: present
+        state: present
