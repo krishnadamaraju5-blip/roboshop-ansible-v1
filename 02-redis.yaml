@@ -15,7 +15,7 @@
         replace: '0.0.0.0'
     - name: Replace content in redis config file   
       lineinfile:
-        path: /etc/ssh/sshd_config
+        path: /etc/redis/redis.conf
         regexp: '^protected-mode yes'
         line: 'protected-mode no'
         state: present
