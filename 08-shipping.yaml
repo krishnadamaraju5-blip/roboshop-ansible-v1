@@ -14,7 +14,7 @@
         state: present
 
     - name: find java 25 path
-      command: readlink -f $(ls /usr/lib/jvm/java-25-openjdk*/bin/java | head -1)
+      shell: readlink -f $(ls /usr/lib/jvm/java-25-openjdk*/bin/java | head -1)
       register: java25 
 
     - name: Print the output
